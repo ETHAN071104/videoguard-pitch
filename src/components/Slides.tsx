@@ -678,182 +678,312 @@ function Slide05WorkstationHover() {
 }
 
 /* ============================================================================
-   SLIDE 06 — 3-LAYER ML ARCHITECTURE + LoRA
+   SLIDE 06 — 3-LAYER ML + LoRA (VISUAL NODE-AND-ARROW ARCHITECTURE DIAGRAM)
    ============================================================================ */
+interface ArchNode {
+  id: string;
+  x: number;
+  y: number;
+  r: number;
+  label: string;
+  sub?: string;
+  tip: string;
+  tone: 'croquet' | 'paper' | 'accent';
+  filled?: boolean;
+}
+
+const ARCH_NODES: ArchNode[] = [
+  // Col 1 — Video Input Streams
+  { id: 'crop',  x: 150, y: 235, r: 54, label: 'FACE',  sub: '35 / 65', tip: 'Dual-scale 1.5× tight (35%) + 2.6× wide (65%) face crops', tone: 'paper' },
+  { id: 'frame', x: 150, y: 455, r: 54, label: 'FRAME', sub: 'RGB + ROI', tip: 'Full-frame RGB with 478-pt MediaPipe Kalman face lock', tone: 'paper' },
+
+  // Col 2 — Layer 1 (Physical CV) + Layer 2 (Neural + LoRA) in parallel — ZERO skip-edge overlap!
+  { id: 'lora',   x: 375, y: 120, r: 42, label: 'LoRA',       sub: 'r=8 · 1.2%', tip: 'Trainable low-rank adapter injected into ViT layers 6–11', tone: 'accent', filled: true },
+  { id: 'cfvit',  x: 535, y: 155, r: 58, label: 'CF-ViT',     sub: 'Layer 2',    tip: 'Frozen CommunityForensics-ViT adapted to 2026 generators', tone: 'accent' },
+  { id: 'swin',   x: 535, y: 295, r: 48, label: 'SWIN',       sub: 'Layer 2',    tip: 'Auxiliary AI-portrait neural expert', tone: 'croquet' },
+  { id: 'bio',    x: 535, y: 425, r: 50, label: 'EYE · rPPG', sub: 'Layer 1',    tip: 'Eye texture flicker, blinks & CHROM skin blood-pulse sync', tone: 'croquet' },
+  { id: 'phy',    x: 535, y: 555, r: 50, label: 'FLOW · FFT', sub: 'Layer 1',    tip: 'SRM noise, 2D FFT Moiré & face-to-background optical flow', tone: 'croquet' },
+
+  // Col 3 — Layer 3: Monotonic 3-Head Bayesian Fusion
+  { id: 'h1', x: 870, y: 185, r: 54, label: '2026 AI', sub: 'Head 1', tip: 'CF-ViT LoRA + Eye + rPPG unified deepfake head', tone: 'paper' },
+  { id: 'h2', x: 870, y: 355, r: 54, label: 'REENACT', sub: 'Head 2', tip: 'Swin + optical flow frozen-torso reenactment head', tone: 'paper' },
+  { id: 'h3', x: 870, y: 525, r: 54, label: 'SCREEN',  sub: 'Head 3', tip: '2D FFT periodic Moiré screen-replay PAD head', tone: 'paper' },
+
+  // Col 4 — Calibrated Noisy-OR Output
+  { id: 'out', x: 1150, y: 355, r: 66, label: 'RISK %', sub: 'Noisy-OR', tip: 'Calibrated manipulation risk + signed feature drivers', tone: 'accent', filled: true },
+];
+
+const ARCH_EDGES: Array<[string, string, 'accent' | 'croquet' | 'paper']> = [
+  // Col 1 -> Col 2 (Adjacent columns only — ZERO crossings behind circles!)
+  ['crop', 'cfvit', 'accent'],
+  ['crop', 'swin', 'croquet'],
+  ['frame', 'bio', 'croquet'],
+  ['frame', 'phy', 'croquet'],
+  // LoRA -> CF-ViT injection
+  ['lora', 'cfvit', 'accent'],
+  // Col 2 -> Col 3 (Adjacent columns only)
+  ['cfvit', 'h1', 'accent'],
+  ['bio', 'h1', 'croquet'],
+  ['swin', 'h2', 'croquet'],
+  ['phy', 'h2', 'croquet'],
+  ['phy', 'h3', 'croquet'],
+  // Col 3 -> Col 4
+  ['h1', 'out', 'accent'],
+  ['h2', 'out', 'paper'],
+  ['h3', 'out', 'paper'],
+];
+
 function Slide06MLArchitecture() {
+  const { active, isStatic, runKey } = useSlideAnimation();
+  const [hoverId, setHoverId] = useState<string | null>(null);
+
+  const nodeMap = Object.fromEntries(ARCH_NODES.map((n) => [n.id, n])) as Record<string, ArchNode>;
+  const hovered = hoverId ? nodeMap[hoverId] : null;
+
+  const strokeColor = (tone: 'croquet' | 'paper' | 'accent') =>
+    tone === 'accent'
+      ? 'rgb(var(--accent))'
+      : tone === 'croquet'
+        ? 'rgb(var(--croquet))'
+        : 'rgb(var(--paper))';
+
   return (
     <div className="slide-scroll paper-grid relative bg-ink">
-      <div className="relative z-10 mx-auto flex h-full w-full max-w-[1460px] flex-col justify-between px-6 pt-6 pb-14 md:px-12 md:pt-8 md:pb-16">
-        <Reveal i={0} className="flex flex-wrap items-baseline justify-between gap-3">
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-[1460px] flex-col justify-between px-6 pt-6 pb-14 md:px-12 md:pt-8 md:pb-14">
+        <Reveal i={0} className="flex items-baseline justify-between gap-4 shrink-0">
           <h2
             className="swiss-title text-paper"
-            style={{ fontSize: 'clamp(30px, 4.2cqw, 64px)' }}
+            style={{ fontSize: 'clamp(32px, 4.4cqw, 68px)' }}
           >
             3-LAYER ML{' '}
             <span className="text-accent">+ LoRA</span>
           </h2>
-          <span className="mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
-            VIDEO INPUT → PHYSICAL → NEURAL LoRA → CALIBRATED VERDICT
-          </span>
+          {hovered ? (
+            <span className="mono text-[12px] font-bold text-paper bg-surface border border-paper px-3 py-1 shadow-[3px_3px_0_rgb(var(--wine))]">
+              <span className="text-accent mr-2">{hovered.label}</span>
+              {hovered.tip}
+            </span>
+          ) : (
+            <span className="mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+              HOVER ANY NODE
+            </span>
+          )}
         </Reveal>
 
-        {/* 3-Layer Horizontal Pipeline */}
-        <div className="my-auto grid grid-cols-1 @3xl:grid-cols-[1fr_auto_1.12fr_auto_1fr] gap-4 items-stretch py-4">
-          {/* LAYER 1 — PHYSICAL CV */}
-          <Reveal i={1} className="paper-card border-t-[5px] border-t-croquet p-5 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="bg-croquet px-2 py-0.5 mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-surface">
-                  LAYER 01
-                </span>
-                <span className="mono text-[10px] font-bold text-muted">SIGNAL EXTRACTORS</span>
-              </div>
-              <h3 className="mt-3 text-[22px] font-black uppercase tracking-tight text-paper">
-                Physical CV
-              </h3>
-              <p className="mt-1 text-[13px] text-muted">
-                Camera sensor, frequency &amp; biological physics
-              </p>
+        {/* Full-Stage Visual Node-and-Arrow Neural Diagram */}
+        <div
+          className="flex-1 min-h-0 flex items-center justify-center py-2"
+          onMouseLeave={() => setHoverId(null)}
+        >
+          <svg
+            viewBox="0 0 1280 650"
+            className="w-full h-full max-h-[620px] select-none"
+            role="img"
+            aria-label="VideoGuard 3-Layer ML and LoRA visual network diagram"
+          >
+            <defs>
+              {(['croquet', 'accent', 'paper'] as const).map((t) => (
+                <marker
+                  key={t}
+                  id={`arrow-${t}`}
+                  viewBox="0 0 10 10"
+                  refX="8.5"
+                  refY="5"
+                  markerWidth="6.5"
+                  markerHeight="6.5"
+                  orient="auto-start-reverse"
+                >
+                  <path d="M 0 1.2 L 9 5 L 0 8.8 z" fill={strokeColor(t)} />
+                </marker>
+              ))}
+            </defs>
 
-              <div className="mt-4 space-y-2 border-t border-rule pt-3.5">
-                {[
-                  ['SRM', 'Skin vs. halo noise grain'],
-                  ['2D FFT', 'Frequency roll-off & Moiré'],
-                  ['Flow', 'Face / background shear'],
-                  ['Eye + rPPG', 'Blink flicker & skin pulse'],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex items-baseline justify-between gap-2 text-[12.5px]">
-                    <span className="mono font-bold text-croquet shrink-0">{k}</span>
-                    <span className="text-paper text-right">{v}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            {/* Clean Layer Column Headers (Visual Anchor Labels) */}
+            {[
+              { x: 150, tag: 'INPUT', name: 'VIDEO STREAMS', tone: 'paper' as const },
+              { x: 535, tag: 'LAYERS 1 & 2', name: 'PHYSICAL + NEURAL LoRA', tone: 'accent' as const },
+              { x: 870, tag: 'LAYER 03', name: 'BAYESIAN FUSION', tone: 'paper' as const },
+              { x: 1150, tag: 'OUTPUT', name: 'VERDICT', tone: 'accent' as const },
+            ].map((col) => (
+              <g key={col.tag}>
+                <text
+                  x={col.x}
+                  y={32}
+                  textAnchor="middle"
+                  fill={strokeColor(col.tone)}
+                  className="mono"
+                  fontSize="12"
+                  fontWeight="800"
+                  letterSpacing="2"
+                >
+                  {col.tag}
+                </text>
+                <text
+                  x={col.x}
+                  y={52}
+                  textAnchor="middle"
+                  fill="rgb(var(--muted))"
+                  className="mono"
+                  fontSize="12"
+                  fontWeight="600"
+                  letterSpacing="1.2"
+                >
+                  {col.name}
+                </text>
+              </g>
+            ))}
 
-            <div className="mt-4 border-t border-rule pt-2.5 mono text-[10.5px] font-bold text-muted">
-              OUT → 6 ORTHOGONAL PHYSICAL METRICS
-            </div>
-          </Reveal>
+            {/* Subtle Layer Column Zone Dividers */}
+            {[295, 705, 1020].map((lx) => (
+              <line
+                key={lx}
+                x1={lx}
+                y1={72}
+                x2={lx}
+                y2={615}
+                stroke="rgb(var(--rule))"
+                strokeWidth="1.5"
+                strokeDasharray="5 6"
+              />
+            ))}
 
-          {/* Connector 1 -> 2 */}
-          <div className="hidden @3xl:flex items-center justify-center">
-            <ArrowRight className="h-6 w-6 text-paper/60" />
-          </div>
+            {/* Directional Connection Arrows */}
+            {ARCH_EDGES.map(([fromId, toId, tone], idx) => {
+              const a = nodeMap[fromId];
+              const b = nodeMap[toId];
+              const dx = b.x - a.x;
+              const dy = b.y - a.y;
+              const dist = Math.hypot(dx, dy) || 1;
+              const ux = dx / dist;
+              const uy = dy / dist;
+              const x1 = a.x + ux * (a.r + 5);
+              const y1 = a.y + uy * (a.r + 5);
+              const x2 = b.x - ux * (b.r + 12);
+              const y2 = b.y - uy * (b.r + 12);
 
-          {/* LAYER 2 — NEURAL VISION + LoRA (HERO LAYER) */}
-          <Reveal i={2} className="paper-card border-2 border-accent border-t-[5px] border-t-accent p-5 flex flex-col justify-between bg-surface">
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="bg-accent px-2 py-0.5 mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-surface">
-                  LAYER 02 · CORE
-                </span>
-                <span className="mono text-[10px] font-bold text-accent">DUAL-SCALE 35/65</span>
-              </div>
-              <h3 className="mt-3 text-[22px] font-black uppercase tracking-tight text-paper">
-                CF-ViT + LoRA
-              </h3>
-              <p className="mt-1 text-[13px] text-muted">
-                Adapting frozen ViT to 2026 video generators
-              </p>
+              const isConnected = hoverId === fromId || hoverId === toId;
+              const dimmed = hoverId !== null && !isConnected;
+              const d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} L ${x2.toFixed(1)} ${y2.toFixed(1)}`;
 
-              <div className="mt-4 space-y-2.5 border-t border-rule pt-3.5">
-                <div className="rounded border border-rule bg-raised/70 px-3 py-2">
-                  <div className="mono text-[10px] font-bold uppercase text-muted">
-                    FROZEN BACKBONE
-                  </div>
-                  <div className="text-[13px] font-bold text-paper">
-                    CommunityForensics-ViT (2.7M samples)
-                  </div>
-                </div>
+              return isStatic ? (
+                <path
+                  key={`${fromId}-${toId}`}
+                  d={d}
+                  fill="none"
+                  stroke={strokeColor(tone)}
+                  strokeWidth={tone === 'accent' ? 4 : 3}
+                  strokeOpacity={0.82}
+                  markerEnd={`url(#arrow-${tone})`}
+                />
+              ) : (
+                <motion.path
+                  key={`${runKey}-${fromId}-${toId}`}
+                  d={d}
+                  fill="none"
+                  stroke={strokeColor(tone)}
+                  strokeWidth={isConnected ? 5 : tone === 'accent' ? 4 : 3}
+                  strokeLinecap="round"
+                  markerEnd={`url(#arrow-${tone})`}
+                  initial={{ pathLength: 0, opacity: 0 }}
+                  animate={
+                    active
+                      ? { pathLength: 1, opacity: dimmed ? 0.16 : isConnected ? 1 : 0.78 }
+                      : { pathLength: 0, opacity: 0 }
+                  }
+                  transition={{
+                    pathLength: { duration: 0.5, delay: 0.18 + idx * 0.045, ease: [0.65, 0, 0.35, 1] },
+                    opacity: { duration: 0.2 },
+                  }}
+                />
+              );
+            })}
 
-                <div className="rounded border border-accent/50 bg-accent/[0.06] px-3 py-2">
-                  <div className="mono text-[10px] font-bold uppercase text-accent">
-                    TRAINABLE LoRA ADAPTER (~1.2% PARAMS)
-                  </div>
-                  <div className="text-[13px] font-bold text-paper">
-                    Layers 6–11 (q/v + MLP, r=8) + Anti-Collapse Reg
-                  </div>
-                </div>
+            {/* Bold Circular Network Nodes */}
+            {ARCH_NODES.map((n, idx) => {
+              const isHot = hoverId === n.id;
+              const isNeighbor =
+                hoverId !== null &&
+                ARCH_EDGES.some(([a, b]) => (a === hoverId && b === n.id) || (b === hoverId && a === n.id));
+              const dimmed = hoverId !== null && !isHot && !isNeighbor;
+              const col = strokeColor(n.tone);
 
-                <div className="rounded border border-rule bg-raised/70 px-3 py-2">
-                  <div className="mono text-[10px] font-bold uppercase text-croquet">
-                    DUAL-SCALE CROP + AUX EXPERT
-                  </div>
-                  <div className="text-[13px] font-bold text-paper">
-                    35% Tight (1.5×) + 65% Wide (2.6×) · Swin Aux
-                  </div>
-                </div>
-              </div>
-            </div>
+              const fill = n.filled ? col : 'rgb(var(--surface))';
+              const textFill = n.filled ? 'rgb(var(--surface))' : 'rgb(var(--paper))';
+              const subFill = n.filled ? 'rgba(255,255,253,0.86)' : col;
 
-            <div className="mt-4 border-t border-rule pt-2.5 mono text-[10.5px] font-bold text-accent">
-              OUT → NEURAL PROBABILITY + GRAD-CAM MAP
-            </div>
-          </Reveal>
-
-          {/* Connector 2 -> 3 */}
-          <div className="hidden @3xl:flex items-center justify-center">
-            <ArrowRight className="h-6 w-6 text-paper/60" />
-          </div>
-
-          {/* LAYER 3 — CALIBRATED BAYESIAN FUSION */}
-          <Reveal i={3} className="paper-card border-t-[5px] border-t-paper p-5 flex flex-col justify-between">
-            <div>
-              <div className="flex items-center justify-between">
-                <span className="bg-paper px-2 py-0.5 mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-surface">
-                  LAYER 03
-                </span>
-                <span className="mono text-[10px] font-bold text-muted">META-CLASSIFIER</span>
-              </div>
-              <h3 className="mt-3 text-[22px] font-black uppercase tracking-tight text-paper">
-                Bayesian Fusion
-              </h3>
-              <p className="mt-1 text-[13px] text-muted">
-                Monotonic 3-head specialist Noisy-OR
-              </p>
-
-              <div className="mt-4 space-y-2 border-t border-rule pt-3.5">
-                {[
-                  ['Head 1', 'Deepfake & 2026 AI (LoRA + Bio)'],
-                  ['Head 2', 'Frozen-Torso Reenactment'],
-                  ['Head 3', 'Screen-Replay PAD (Moiré)'],
-                  ['Explain', 'Exact signed feature drivers'],
-                ].map(([k, v]) => (
-                  <div key={k} className="flex items-baseline justify-between gap-2 text-[12.5px]">
-                    <span className="mono font-bold text-paper shrink-0">{k}</span>
-                    <span className="text-muted text-right">{v}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-4 border-t border-rule pt-2.5 mono text-[10.5px] font-bold text-paper">
-              OUT → CALIBRATED RISK % + VERDICT
-            </div>
-          </Reveal>
+              return (
+                <g
+                  key={n.id}
+                  onMouseEnter={() => !isStatic && setHoverId(n.id)}
+                  onClick={() => !isStatic && setHoverId((p) => (p === n.id ? null : n.id))}
+                  style={{
+                    cursor: isStatic ? 'default' : 'pointer',
+                    opacity: dimmed ? 0.28 : 1,
+                    transition: 'opacity 150ms ease',
+                  }}
+                >
+                  {/* Hard Swiss offset circle shadow */}
+                  <circle
+                    cx={n.x + 4}
+                    cy={n.y + 4}
+                    r={n.r}
+                    fill="rgb(var(--wine))"
+                    opacity={isHot ? 0.95 : 0.65}
+                  />
+                  {/* Main Node Circle */}
+                  {isStatic ? (
+                    <circle
+                      cx={n.x}
+                      cy={n.y}
+                      r={n.r}
+                      fill={fill}
+                      stroke={col}
+                      strokeWidth={n.filled ? 3 : 5}
+                    />
+                  ) : (
+                    <motion.circle
+                      key={`${runKey}-${n.id}`}
+                      cx={n.x}
+                      cy={n.y}
+                      r={n.r}
+                      fill={fill}
+                      stroke={col}
+                      strokeWidth={isHot ? 6.5 : n.filled ? 3 : 5}
+                      initial={{ scale: 0.75, opacity: 0 }}
+                      animate={active ? { scale: isHot ? 1.07 : 1, opacity: 1 } : { scale: 0.75, opacity: 0 }}
+                      transition={{ duration: 0.35, delay: 0.06 + idx * 0.03 }}
+                      style={{ transformOrigin: `${n.x}px ${n.y}px` }}
+                    />
+                  )}
+                  <text
+                    x={n.x}
+                    y={n.sub ? n.y - 3 : n.y + 6}
+                    textAnchor="middle"
+                    fill={textFill}
+                    fontSize={n.r >= 60 ? 20 : 16}
+                    fontWeight="900"
+                    letterSpacing="-0.02em"
+                  >
+                    {n.label}
+                  </text>
+                  {n.sub && (
+                    <text
+                      x={n.x}
+                      y={n.y + 18}
+                      textAnchor="middle"
+                      fill={subFill}
+                      className="mono"
+                      fontSize="11"
+                      fontWeight="700"
+                    >
+                      {n.sub}
+                    </text>
+                  )}
+                </g>
+              );
+            })}
+          </svg>
         </div>
-
-        {/* Compact Verified Performance Strip */}
-        <Reveal i={4}>
-          <div className="grid grid-cols-2 @3xl:grid-cols-4 gap-3 border-t border-paper/20 pt-3">
-            <div>
-              <div className="mono text-[10px] uppercase text-muted">5-Fold OOF AUC</div>
-              <div className="mono text-[16px] font-extrabold text-paper">0.902</div>
-            </div>
-            <div>
-              <div className="mono text-[10px] uppercase text-muted">Sealed Blind AUC</div>
-              <div className="mono text-[16px] font-extrabold text-paper">0.881</div>
-            </div>
-            <div>
-              <div className="mono text-[10px] uppercase text-muted">Unseen 2026 AI (74 clips)</div>
-              <div className="mono text-[16px] font-extrabold text-croquet">81.1% Recall</div>
-            </div>
-            <div>
-              <div className="mono text-[10px] uppercase text-muted">Phase 8 Retrain Target</div>
-              <div className="mono text-[16px] font-extrabold text-accent">Real FPR &lt; 10%</div>
-            </div>
-          </div>
-        </Reveal>
       </div>
     </div>
   );

@@ -1,38 +1,20 @@
-# VideoGuard — Research Preview & Interactive Pitch Deck
+# VideoGuard — Interactive Pitch Deck
 
-> **Companion Repository Notice:** This repository contains **only the standalone web presentation (HTML/React slide deck)** for **VideoGuard** — an independent undergraduate research project on forensic detection of 2025–2026 generative human video.
+> **Companion Repository Notice:** This repository contains **only the standalone web presentation (HTML/React slide deck)** for **VideoGuard**.
 >
-> **Main Repository Privacy Policy:** The core **VideoGuard** engineering codebase, model checkpoints, training manifests, and sealed evaluation datasets are kept strictly **private** to protect licensed research datasets, human-subject privacy, and blind test-set integrity.
+> **Main Repository Privacy Policy:** The core **VideoGuard** codebase, model weights, training manifests, and evaluation datasets are kept strictly **private** to protect licensed datasets, participant privacy, and sealed evaluation integrity.
 
----
+## Slides
 
-## What This Deck Presents
+1. **Real or AI?** — Side-by-side 1080p authentic camera vs. 2026 Omni 1.2 Flash with interactive ground-truth reveal.
+2. **OMNI** — Live workstation screen recording playing `p8_omni_18.mp4`.
+3. **VEO** — Live workstation screen recording playing `p8_veo_17.mp4`.
+4. **WAN2.1-14B** — Live workstation screen recording playing `wan21_14b_flagship_wan_03.mp4`.
+5. **Inside VideoGuard** — Interactive workstation screenshot with hover pop-outs across all 4 synchronized views, Eye Forensics, and Skin Pulse (rPPG).
+6. **Dataset & Hours** — `60+` hours, `169` open-source clips (6 models), `69` closed-source clips, vs. `7` HD real human clips.
+7. **DeepSpeak Dataset v2.0** — Target high-resolution real human dataset application.
+8. **Thank You, Prof. Por Lip.**
 
-Designed in a **Light-Mode Academic Paper** aesthetic for asynchronous faculty review:
+## Controls
 
-1. **Real vs. 2026 AI Visual Comparison** — Side-by-side authentic 1080p human video vs. unseen 2026 AI synthesis with interactive ground-truth reveal.
-2. **Frontier Generator Showcase (`Omni 1.2 Flash`, `Veo 3.1 - Lite`, `Wan2.1-T2V-14B`)** — Playable video specimens paired with genuine `CF-ViT LoRA` Grad-CAM heatmaps, SRM residuals, optical flow, and eye forensics.
-3. **238-Clip Multi-Generator Corpus (8 Models)** — 169 self-generated open-weight clips (Colab Pro A100/L4 across 6 architectures) + 69 closed-source clips (Google Flow), built over 10 days (42 commits, 8 phases).
-4. **Live Synchronized Workstation Recording** — Silent supplemental walkthrough running `p8_omni_18.mp4`, `wan21_14b`, and `p8_veo_17.mp4` across all 6 synchronized forensic streams.
-5. **The Authentic HD Real-Video Bottleneck & `DeepSpeak Dataset v2.0` Request** — Empirical diagnosis of framing/resolution shortcut learning and why diverse consenting real webcam footage is the critical enabler for Phase 8 and formal IEEE publication.
-
----
-
-## Viewing & Controls
-
-- **Navigate:** `←` / `→` arrow keys, `Space`, mouse wheel, swipe, or the bottom-right buttons
-- **Slide Overview Grid:** Press `O`
-- **Presenter Notes Console:** Press `P` (or visit `#/presenter`)
-- **16:9 PDF Export:** Click Print (`⌘P`)
-
-## Local Development
-
-```bash
-npm install
-npm run dev      # Start local preview
-npm run build    # Type-check and build static HTML bundle in dist/
-```
-
----
-
-*Prepared by Ethan Lim (`ethanlimyk1104@gmail.com`) — Special thanks to **Prof. Por Lip** for academic guidance and mentorship.*
+- `←` / `→` / `Space` / scroll to navigate · `O` Overview · `P` Presenter notes · `⌘P` 16:9 PDF export

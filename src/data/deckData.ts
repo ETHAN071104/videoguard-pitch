@@ -10,7 +10,7 @@ export const DECK_CONFIG = {
   company: 'VideoGuard',
   title: 'VideoGuard — 2026 Generative Video Forensics',
   presenterTitle: 'VideoGuard · Presenter Notes',
-  targetTotalSeconds: 180,
+  targetTotalSeconds: 200,
 };
 
 export const SLIDES: SlideMeta[] = [
@@ -21,7 +21,7 @@ export const SLIDES: SlideMeta[] = [
     targetSeconds: 20,
     notes: [
       'VideoGuard detects 2026 generative video models (Veo 3.1, Omni 1.2 Flash, Wan2.1-14B), which synthesize entire scenes rather than legacy face-swaps.',
-      'Click REVEAL to show ground truth between 1080p authentic camera and 2026 Omni 1.2 Flash.',
+      'Click REVEAL REAL VS AI to show ground truth.',
     ],
   },
   {
@@ -55,23 +55,34 @@ export const SLIDES: SlideMeta[] = [
     id: 'workstation',
     num: '05',
     label: 'Inside VideoGuard',
-    targetSeconds: 30,
+    targetSeconds: 25,
     notes: [
-      'Interactive workstation view: hover either the external numbered buttons (01–06) or directly on the screenshot panels to inspect each forensic module.',
+      'Interactive workstation view: hover external buttons 01–06 or directly on the panels to inspect each forensic module.',
+    ],
+  },
+  {
+    id: 'architecture',
+    num: '06',
+    label: '3-Layer ML + LoRA',
+    targetSeconds: 25,
+    notes: [
+      'Layer 1 extracts orthogonal physical & biometric cues (SRM, 2D FFT, Optical Flow, Eye Forensics, CHROM rPPG).',
+      'Layer 2 freezes CommunityForensics-ViT and injects compact LoRA adapters (layers 6–11, dual-scale 35/65 crop) to adapt to 2026 generative videos without overfitting.',
+      'Layer 3 fuses specialist monotonic Bayesian MAP heads via Noisy-OR into a calibrated risk score with exact signed feature drivers.',
     ],
   },
   {
     id: 'numbers',
-    num: '06',
+    num: '07',
     label: 'Numbers Behind VideoGuard',
     targetSeconds: 25,
     notes: [
-      '60+ hours invested: 169 open-source videos (6 models on Colab A100) + 69 closed-source videos (Veo & Omni), contrasted against only 7 HD natural real human clips.',
+      '60+ hours invested: 169 open-source videos (6 models on Colab A100) + 69 closed-source videos (Veo & Omni), vs. only 7 HD natural real human clips.',
     ],
   },
   {
     id: 'step-needed',
-    num: '07',
+    num: '08',
     label: 'Step Needed',
     targetSeconds: 20,
     notes: [
@@ -80,7 +91,7 @@ export const SLIDES: SlideMeta[] = [
   },
   {
     id: 'thanks',
-    num: '08',
+    num: '09',
     label: 'Thank You',
     targetSeconds: 10,
     notes: ['Thank you, Prof. Por Lip.'],

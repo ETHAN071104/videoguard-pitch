@@ -490,10 +490,13 @@ function Slide05WorkstationHover() {
           </div>
 
           {/* Middle Row: [Left Rail 01 & 03 ->]  [Center Screenshot]  [<- Right Rail 05 & 06] */}
-          <div className="flex items-center justify-center gap-2.5 w-full min-h-0">
-            {/* Left External Rail */}
-            <div className="hidden @xl:flex flex-col justify-around h-[78%] shrink-0 items-end">
-              <div className="flex items-center gap-1.5">
+          <div className="flex items-stretch justify-center gap-2.5 w-full min-h-0 h-[495px] max-h-[62vh]">
+            {/* Left External Rail — Exact Vertical % Locked to 01 (24.4%) and 03 (60.5%) */}
+            <div className="hidden @xl:block relative w-[182px] shrink-0">
+              <div
+                className="absolute right-0 -translate-y-1/2 flex items-center gap-1.5"
+                style={{ top: '24.4%' }}
+              >
                 <ExternalCalloutPill
                   spot={byId.original}
                   activeId={activeId}
@@ -507,7 +510,10 @@ function Slide05WorkstationHover() {
                 <span className="h-[2px] w-4 bg-paper/50" aria-hidden="true" />
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div
+                className="absolute right-0 -translate-y-1/2 flex items-center gap-1.5"
+                style={{ top: '60.5%' }}
+              >
                 <ExternalCalloutPill
                   spot={byId.fft}
                   activeId={activeId}
@@ -523,7 +529,7 @@ function Slide05WorkstationHover() {
             </div>
 
             {/* Center Crisp Unobstructed Screenshot */}
-            <div className="paper-card relative h-full max-h-[505px] aspect-[16/10] max-w-full bg-surface select-none shrink">
+            <div className="paper-card relative h-full aspect-[16/10] max-w-full bg-surface select-none shrink">
               <img
                 src="./media/workstation_live.png"
                 alt="VideoGuard live workstation screenshot"
@@ -613,9 +619,12 @@ function Slide05WorkstationHover() {
               )}
             </div>
 
-            {/* Right External Rail (Aligned vertically with Eye Forensics & rPPG!) */}
-            <div className="hidden @xl:flex flex-col justify-end gap-11 pb-[19%] h-[495px] max-h-full shrink-0 items-start">
-              <div className="flex items-center gap-1.5">
+            {/* Right External Rail — Exact Vertical % Locked to 05 Eye Forensics (52.0%) & 06 rPPG ECG (75.2%) */}
+            <div className="hidden @xl:block relative w-[186px] shrink-0">
+              <div
+                className="absolute left-0 -translate-y-1/2 flex items-center gap-1.5"
+                style={{ top: '52.0%' }}
+              >
                 <span className="h-[2px] w-4 bg-paper/50" aria-hidden="true" />
                 <ExternalCalloutPill
                   spot={byId.eye}
@@ -629,7 +638,10 @@ function Slide05WorkstationHover() {
                 />
               </div>
 
-              <div className="flex items-center gap-1.5">
+              <div
+                className="absolute left-0 -translate-y-1/2 flex items-center gap-1.5"
+                style={{ top: '75.2%' }}
+              >
                 <span className="h-[2px] w-4 bg-paper/50" aria-hidden="true" />
                 <ExternalCalloutPill
                   spot={byId.rppg}
@@ -666,7 +678,189 @@ function Slide05WorkstationHover() {
 }
 
 /* ============================================================================
-   SLIDE 06 — NUMBERS BEHIND VIDEOGUARD (BIG NUMBERS + CLEAR VISUAL PARTITION)
+   SLIDE 06 — 3-LAYER ML ARCHITECTURE + LoRA
+   ============================================================================ */
+function Slide06MLArchitecture() {
+  return (
+    <div className="slide-scroll paper-grid relative bg-ink">
+      <div className="relative z-10 mx-auto flex h-full w-full max-w-[1460px] flex-col justify-between px-6 pt-6 pb-14 md:px-12 md:pt-8 md:pb-16">
+        <Reveal i={0} className="flex flex-wrap items-baseline justify-between gap-3">
+          <h2
+            className="swiss-title text-paper"
+            style={{ fontSize: 'clamp(30px, 4.2cqw, 64px)' }}
+          >
+            3-LAYER ML{' '}
+            <span className="text-accent">+ LoRA</span>
+          </h2>
+          <span className="mono text-[11px] font-bold uppercase tracking-[0.14em] text-muted">
+            VIDEO INPUT → PHYSICAL → NEURAL LoRA → CALIBRATED VERDICT
+          </span>
+        </Reveal>
+
+        {/* 3-Layer Horizontal Pipeline */}
+        <div className="my-auto grid grid-cols-1 @3xl:grid-cols-[1fr_auto_1.12fr_auto_1fr] gap-4 items-stretch py-4">
+          {/* LAYER 1 — PHYSICAL CV */}
+          <Reveal i={1} className="paper-card border-t-[5px] border-t-croquet p-5 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="bg-croquet px-2 py-0.5 mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-surface">
+                  LAYER 01
+                </span>
+                <span className="mono text-[10px] font-bold text-muted">SIGNAL EXTRACTORS</span>
+              </div>
+              <h3 className="mt-3 text-[22px] font-black uppercase tracking-tight text-paper">
+                Physical CV
+              </h3>
+              <p className="mt-1 text-[13px] text-muted">
+                Camera sensor, frequency &amp; biological physics
+              </p>
+
+              <div className="mt-4 space-y-2 border-t border-rule pt-3.5">
+                {[
+                  ['SRM', 'Skin vs. halo noise grain'],
+                  ['2D FFT', 'Frequency roll-off & Moiré'],
+                  ['Flow', 'Face / background shear'],
+                  ['Eye + rPPG', 'Blink flicker & skin pulse'],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex items-baseline justify-between gap-2 text-[12.5px]">
+                    <span className="mono font-bold text-croquet shrink-0">{k}</span>
+                    <span className="text-paper text-right">{v}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-4 border-t border-rule pt-2.5 mono text-[10.5px] font-bold text-muted">
+              OUT → 6 ORTHOGONAL PHYSICAL METRICS
+            </div>
+          </Reveal>
+
+          {/* Connector 1 -> 2 */}
+          <div className="hidden @3xl:flex items-center justify-center">
+            <ArrowRight className="h-6 w-6 text-paper/60" />
+          </div>
+
+          {/* LAYER 2 — NEURAL VISION + LoRA (HERO LAYER) */}
+          <Reveal i={2} className="paper-card border-2 border-accent border-t-[5px] border-t-accent p-5 flex flex-col justify-between bg-surface">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="bg-accent px-2 py-0.5 mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-surface">
+                  LAYER 02 · CORE
+                </span>
+                <span className="mono text-[10px] font-bold text-accent">DUAL-SCALE 35/65</span>
+              </div>
+              <h3 className="mt-3 text-[22px] font-black uppercase tracking-tight text-paper">
+                CF-ViT + LoRA
+              </h3>
+              <p className="mt-1 text-[13px] text-muted">
+                Adapting frozen ViT to 2026 video generators
+              </p>
+
+              <div className="mt-4 space-y-2.5 border-t border-rule pt-3.5">
+                <div className="rounded border border-rule bg-raised/70 px-3 py-2">
+                  <div className="mono text-[10px] font-bold uppercase text-muted">
+                    FROZEN BACKBONE
+                  </div>
+                  <div className="text-[13px] font-bold text-paper">
+                    CommunityForensics-ViT (2.7M samples)
+                  </div>
+                </div>
+
+                <div className="rounded border border-accent/50 bg-accent/[0.06] px-3 py-2">
+                  <div className="mono text-[10px] font-bold uppercase text-accent">
+                    TRAINABLE LoRA ADAPTER (~1.2% PARAMS)
+                  </div>
+                  <div className="text-[13px] font-bold text-paper">
+                    Layers 6–11 (q/v + MLP, r=8) + Anti-Collapse Reg
+                  </div>
+                </div>
+
+                <div className="rounded border border-rule bg-raised/70 px-3 py-2">
+                  <div className="mono text-[10px] font-bold uppercase text-croquet">
+                    DUAL-SCALE CROP + AUX EXPERT
+                  </div>
+                  <div className="text-[13px] font-bold text-paper">
+                    35% Tight (1.5×) + 65% Wide (2.6×) · Swin Aux
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-4 border-t border-rule pt-2.5 mono text-[10.5px] font-bold text-accent">
+              OUT → NEURAL PROBABILITY + GRAD-CAM MAP
+            </div>
+          </Reveal>
+
+          {/* Connector 2 -> 3 */}
+          <div className="hidden @3xl:flex items-center justify-center">
+            <ArrowRight className="h-6 w-6 text-paper/60" />
+          </div>
+
+          {/* LAYER 3 — CALIBRATED BAYESIAN FUSION */}
+          <Reveal i={3} className="paper-card border-t-[5px] border-t-paper p-5 flex flex-col justify-between">
+            <div>
+              <div className="flex items-center justify-between">
+                <span className="bg-paper px-2 py-0.5 mono text-[10px] font-extrabold uppercase tracking-[0.14em] text-surface">
+                  LAYER 03
+                </span>
+                <span className="mono text-[10px] font-bold text-muted">META-CLASSIFIER</span>
+              </div>
+              <h3 className="mt-3 text-[22px] font-black uppercase tracking-tight text-paper">
+                Bayesian Fusion
+              </h3>
+              <p className="mt-1 text-[13px] text-muted">
+                Monotonic 3-head specialist Noisy-OR
+              </p>
+
+              <div className="mt-4 space-y-2 border-t border-rule pt-3.5">
+                {[
+                  ['Head 1', 'Deepfake & 2026 AI (LoRA + Bio)'],
+                  ['Head 2', 'Frozen-Torso Reenactment'],
+                  ['Head 3', 'Screen-Replay PAD (Moiré)'],
+                  ['Explain', 'Exact signed feature drivers'],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex items-baseline justify-between gap-2 text-[12.5px]">
+                    <span className="mono font-bold text-paper shrink-0">{k}</span>
+                    <span className="text-muted text-right">{v}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-4 border-t border-rule pt-2.5 mono text-[10.5px] font-bold text-paper">
+              OUT → CALIBRATED RISK % + VERDICT
+            </div>
+          </Reveal>
+        </div>
+
+        {/* Compact Verified Performance Strip */}
+        <Reveal i={4}>
+          <div className="grid grid-cols-2 @3xl:grid-cols-4 gap-3 border-t border-paper/20 pt-3">
+            <div>
+              <div className="mono text-[10px] uppercase text-muted">5-Fold OOF AUC</div>
+              <div className="mono text-[16px] font-extrabold text-paper">0.902</div>
+            </div>
+            <div>
+              <div className="mono text-[10px] uppercase text-muted">Sealed Blind AUC</div>
+              <div className="mono text-[16px] font-extrabold text-paper">0.881</div>
+            </div>
+            <div>
+              <div className="mono text-[10px] uppercase text-muted">Unseen 2026 AI (74 clips)</div>
+              <div className="mono text-[16px] font-extrabold text-croquet">81.1% Recall</div>
+            </div>
+            <div>
+              <div className="mono text-[10px] uppercase text-muted">Phase 8 Retrain Target</div>
+              <div className="mono text-[16px] font-extrabold text-accent">Real FPR &lt; 10%</div>
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================================
+   SLIDE 07 — NUMBERS BEHIND VIDEOGUARD (BIG NUMBERS + CLEAR VISUAL PARTITION)
    ============================================================================ */
 const MODELS_8 = [
   { name: 'Veo 3.1', count: 51, open: false, src: './media/veo_17_orig.jpg' },
@@ -913,6 +1107,7 @@ export const SLIDE_COMPONENTS: React.ComponentType[] = [
   Slide03Veo,
   Slide04Wan21,
   Slide05WorkstationHover,
+  Slide06MLArchitecture,
   Slide06Numbers,
   Slide07StepNeeded,
   Slide08Thanks,
